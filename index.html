@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deep Sharks — коллекционные НФТ-акулы</title>
+<meta name="description" content="Открывай кейсы, собирай акул по зонам океана, зарабатывай жемчуг пассивно и торгуй на рынке." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#/" class="logo" data-nav="/">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="28" height="28"><path fill="currentColor" d="M2 22c6-10 14-14 24-12-2 3-2 7 0 10-10 2-18-2-24 2zm28-13 4 2-4 2z"/></svg>
+      </span>
+      Deep Sharks
+    </a>
+
+    <nav class="main-nav" id="mainNav" hidden>
+      <a href="#/cases" data-nav="/cases">Кейсы</a>
+      <a href="#/collection" data-nav="/collection">Коллекция</a>
+      <a href="#/market" data-nav="/market">Рынок</a>
+      <a href="#/profile" data-nav="/profile">Профиль</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="pearls-pill" id="pearlsPill" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9" fill="#FFE7AE" stroke="#FFC857" stroke-width="1.5"/><circle cx="9" cy="9" r="2.4" fill="#fff" opacity=".8"/></svg>
+        <span id="pearlsAmount">0</span>
+      </div>
+      <button class="btn btn-ghost" id="btnLoginOpen">Войти</button>
+      <button class="btn btn-primary" id="btnRegisterOpen">Начать погружение</button>
+      <div class="user-menu" id="userMenu" hidden>
+        <button class="user-chip" id="userChip"></button>
+        <div class="user-dropdown" id="userDropdown" hidden>
+          <button id="btnLogout">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ================= LANDING ================= -->
+  <section class="view" id="view-landing">
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="rays"></div>
+        <div class="silhouette s1"></div>
+        <div class="silhouette s2"></div>
+        <div class="silhouette s3"></div>
+      </div>
+      <div class="hero-content">
+        <p class="eyebrow">Коллекционные НФТ · виртуальная витрина</p>
+        <h1>Погрузись.<br>Найди&nbsp;свою&nbsp;акулу.</h1>
+        <p class="hero-sub">40 акул, распределённых по пяти зонам океана — от мелководья до Хадальной впадины. Открывай кейсы, собирай коллекцию, зарабатывай жемчуг пассивно и торгуй находками на рынке.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" id="btnHeroStart">Начать бесплатно</button>
+          <a href="#/collection-preview" class="btn btn-ghost btn-lg" id="btnHeroPreview">Смотреть коллекцию</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="how">
+      <h2>Как это устроено</h2>
+      <div class="how-steps">
+        <div class="how-step">
+          <span class="how-num">01</span>
+          <h3>Открой кейс</h3>
+          <p>Каждый новый ныряльщик получает бесплатный стартовый кейс. Дальше — покупай кейсы за жемчуг.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">02</span>
+          <h3>Собери коллекцию</h3>
+          <p>40 акул разложены по пяти зонам глубины — чем глубже зона, тем реже акула.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">03</span>
+          <h3>Зарабатывай и торгуй</h3>
+          <p>Каждая акула в профиле приносит жемчуг пассивно. Продавай и покупай находки на рынке.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="gauge-preview" id="collection-preview">
+      <h2>Пять зон океана</h2>
+      <p class="section-sub">Редкость акулы — это глубина, на которой она обитает.</p>
+      <div class="depth-gauge" id="depthGaugePreview"></div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>Deep Sharks</strong> — витринный проект. «Жемчуг» — виртуальная внутриигровая валюта без реальной денежной стоимости, обмен на реальные деньги не производится.</p>
+    </footer>
+  </section>
+
+  <!-- ================= CASES ================= -->
+  <section class="view" id="view-cases" hidden>
+    <div class="view-head">
+      <h1>Кейсы</h1>
+      <p>Открывай кейсы и находи новых акул. Шансы редкости честно расписаны под каждым кейсом.</p>
+    </div>
+    <div class="cases-grid" id="casesGrid"></div>
+
+    <div class="reveal-overlay" id="revealOverlay" hidden>
+      <div class="reveal-stage">
+        <div class="depth-readout">
+          <span class="depth-label">Погружение</span>
+          <span class="depth-value" id="depthValue">0 м</span>
+        </div>
+        <div class="reveal-card" id="revealCard">
+          <div class="reveal-card-inner">
+            <div class="reveal-card-back"><div class="pressure-ring"></div><div class="pressure-ring r2"></div></div>
+            <div class="reveal-card-front">
+              <img id="revealImg" src="" alt="" />
+              <div class="reveal-badge" id="revealBadge"></div>
+            </div>
+          </div>
+        </div>
+        <div class="reveal-result" id="revealResult" hidden>
+          <h3 id="revealName"></h3>
+          <p id="revealZone"></p>
+          <p class="reveal-income" id="revealIncome"></p>
+          <div class="reveal-actions">
+            <button class="btn btn-ghost" id="btnRevealClose">В коллекцию</button>
+            <button class="btn btn-primary" id="btnRevealAgain">Открыть ещё</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COLLECTION ================= -->
+  <section class="view" id="view-collection" hidden>
+    <div class="view-head">
+      <h1>Коллекция</h1>
+      <p>Все 40 акул, сгруппированные по зонам океана. Найденные — в цвете, остальные — силуэтом.</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar"><div class="progress-bar-fill" id="collectionProgressFill"></div></div>
+        <span id="collectionProgressText">0 / 40 найдено</span>
+      </div>
+    </div>
+    <div id="collectionZones"></div>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section class="view" id="view-profile" hidden>
+    <div class="view-head">
+      <h1>Профиль</h1>
+      <p id="profileGreeting"></p>
+    </div>
+
+    <div class="profile-stats">
+      <div class="stat-card">
+        <span class="stat-label">Баланс</span>
+        <span class="stat-value mono" id="statBalance">0</span>
+        <span class="stat-unit">жемчуга</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Доход в час</span>
+        <span class="stat-value mono" id="statHourly">0</span>
+        <span class="stat-unit">жемчуга / ч</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Накоплено сейчас</span>
+        <span class="stat-value mono" id="statPending">0</span>
+        <button class="btn btn-primary btn-sm" id="btnClaim">Забрать</button>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Коллекция</span>
+        <span class="stat-value mono" id="statCollection">0 / 40</span>
+        <span class="stat-unit">видов найдено</span>
+      </div>
+    </div>
+
+    <h2 class="section-title">Мои акулы</h2>
+    <div class="inventory-grid" id="inventoryGrid">
+      <p class="empty-state">Пока пусто. Загляни в раздел «Кейсы» — и первая акула не заставит себя ждать.</p>
+    </div>
+  </section>
+
+  <!-- ================= MARKET ================= -->
+  <section class="view" id="view-market" hidden>
+    <div class="view-head">
+      <h1>Рынок</h1>
+      <p>Покупай и продавай найденных акул. Каждая сделка отмечается на графике цены.</p>
+    </div>
+
+    <div class="market-layout">
+      <div class="market-listings">
+        <div class="market-filter" id="marketFilter"></div>
+        <div class="listings-list" id="listingsList">
+          <p class="empty-state">Пока нет активных лотов. Стань первым — выставь акулу из профиля.</p>
+        </div>
+      </div>
+
+      <div class="market-chart-panel">
+        <label for="chartTypeSelect">График цены</label>
+        <select id="chartTypeSelect"></select>
+        <div class="chart-stats">
+          <div><span>Базовая ценность</span><strong id="chartBaseValue">—</strong></div>
+          <div><span>Последняя сделка</span><strong id="chartLastTrade">—</strong></div>
+        </div>
+        <canvas id="priceChart" height="220"></canvas>
+        <p class="empty-state" id="chartEmpty" hidden>Сделок по этому виду ещё не было — график появится после первой продажи.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= AUTH MODAL ================= -->
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal">
+    <button class="modal-close" id="authClose" aria-label="Закрыть">×</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Вход</button>
+      <button class="auth-tab" data-tab="register">Регистрация</button>
+    </div>
+
+    <form class="auth-form" id="loginForm">
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label>Пароль<input type="password" name="password" required autocomplete="current-password" /></label>
+      <p class="form-error" id="loginError"></p>
+      <button class="btn btn-primary btn-lg" type="submit">Войти</button>
+    </form>
+
+    <form class="auth-form" id="registerForm" hidden>
+      <label>Имя<input type="text" name="name" required autocomplete="nickname" /></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label>Пароль<input type="password" name="password" required minlength="6" autocomplete="new-password" /></label>
+      <p class="form-error" id="registerError"></p>
+      <button class="btn btn-primary btn-lg" type="submit">Создать аккаунт</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= NFT DETAIL MODAL ================= -->
+<div class="modal-backdrop" id="nftModal" hidden>
+  <div class="modal modal-nft">
+    <button class="modal-close" id="nftModalClose" aria-label="Закрыть">×</button>
+    <div id="nftModalBody"></div>
+  </div>
+</div>
+
+<!-- ================= SELL MODAL ================= -->
+<div class="modal-backdrop" id="sellModal" hidden>
+  <div class="modal">
+    <button class="modal-close" id="sellModalClose" aria-label="Закрыть">×</button>
+    <h3>Выставить на рынок</h3>
+    <div id="sellModalBody"></div>
+  </div>
+</div>
+
+<!-- ================= TOASTS ================= -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

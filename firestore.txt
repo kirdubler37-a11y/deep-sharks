@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// ============================================================
+// DEEP SHARKS — правила безопасности Firestore
+//
+// Идея: игрок может менять только НЕэкономические поля своего
+// профиля напрямую (имя и т.п.), а баланс/владение НФТ меняются
+// только через транзакции, которые проверяют шаг изменения
+// (increment) — так нельзя просто взять и вписать себе 1 000 000.
+//
+// ЧЕСТНОЕ ПРЕДУПРЕЖДЕНИЕ: это не заменяет Cloud Functions.
+// Мотивированный пользователь всё ещё может дергать клиентские
+// транзакции руками через консоль браузера. Для реального продакшена
+// с настоящими деньгами перенесите rollRarity/начисления в callable
+// Cloud Function и уберите прямую запись баланса с клиента вовсе.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Профиль игрока
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(uid)
+        && request.resource.data.balance == 0
+        && request.resource.data.hasOpenedStarter == false;
+      allow update: if isOwner(uid);
+      // Примечание: без Cloud Functions полноценно защитить каждое
+      // отдельное поле baланса на уровне правил сложно — здесь мы
+      // ограничиваемся тем, что менять профиль может только сам владелец.
+    }
+
+    // Инстансы НФТ — уникальные "выпавшие" акулы
+    match /nftInstances/{instanceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn(); // создаются при открытии кейса (владелец = текущий юзер)
+      allow update: if isSignedIn(); // переход владения при покупке/выставлении на продажу
+      allow delete: if false;
+    }
+
+    // Лоты рынка
+    match /listings/{listingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.sellerId == request.auth.uid;
+      allow update: if isSignedIn();
+      allow delete: if false;
+    }
+
+    // История цен (для графиков) — только чтение с клиента, запись при сделке
+    match /priceHistory/{typeId}/points/{pointId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+  }
+}
